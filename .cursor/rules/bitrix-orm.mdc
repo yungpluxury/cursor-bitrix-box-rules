@@ -1,0 +1,71 @@
+---
+description: ORM Bitrix Framework — сущности, getList, Entity\Query, фильтры
+alwaysApply: true
+---
+
+# ORM Bitrix Framework
+
+## Сущности (DataManager)
+
+- Класс сущности наследует `\Bitrix\Main\Entity\DataManager`, имя класса оканчивается на `Table`.
+- Таблица: `getTableName()`, карта полей: `getMap()` — объекты `Entity\IntegerField`, `StringField`, `DateField`, `DateTimeField` и т.д.
+- Для дат используй `new \Bitrix\Main\Type\Date('Y-m-d')` и `Type\DateTime`.
+
+## Выборка: getList
+
+```php
+$result = BookTable::getList([
+    'select' => ['ID', 'TITLE', 'PUBLISH_DATE'],
+    'filter' => ['=ID' => 1],
+    'order'  => ['PUBLISH_DATE' => 'DESC'],
+    'limit'  => 10,
+    'offset' => 0,
+]);
+$rows = $result->fetchAll();
+```
+
+- Результат — `DB\Result`: `fetch()`, `fetchAll()`.
+
+## Операторы фильтра
+
+- `=`, `!=`, `>`, `<`, `>=`, `<=`
+- `%` — подстрока (LIKE), `%=` / `=%` — начало/конец строки
+- `@` — IN, `!@` — NOT IN
+- `><` — между (array(MIN, MAX)), `!><` — не между
+- `'==ID' => null` — IS NULL, `'!==NAME' => null` — IS NOT NULL
+- Логика: `'LOGIC' => 'OR'` с вложенными массивами условий.
+
+## Entity\Query (гибкие запросы)
+
+Когда параметры неизвестны заранее или нужен подзапрос:
+
+```php
+$q = new Entity\Query(BookTable::getEntity());
+$q->setSelect(['ID', 'TITLE']);
+$q->setFilter(['=ID' => 1]);
+$q->setOrder(['ID' => 'DESC']);
+$q->setLimit(10);
+$result = $q->exec();
+```
+
+- Добавление: `addSelect`, `addFilter`, `addOrder`. Без выполнения: `$q->getQuery()`.
+
+## CRUD
+
+- `add(['FIELD' => $value])` → `AddResult`, `isSuccess()`, `getId()`.
+- `update($id, ['FIELD' => $value])` → `UpdateResult`, `isSuccess()`, `getAffectedRowsCount()`.
+- `delete($id)` или `delete(['key1' => v1, 'key2' => v2])` для составного ключа.
+- Всегда проверять `$result->isSuccess()` и при ошибке — `$result->getErrorMessages()`.
+
+## Runtime-поля
+
+- В `getList`: `'runtime' => [new ORM\Fields\ExpressionField('CNT', 'COUNT(*)')]`.
+- В Query: `registerRuntimeField()`.
+
+## Объекты и коллекции
+
+- `getByPrimary($id)->fetchObject()` — получить одну запись как объект (класс `EO_*` или свой через `getObjectClass()`). Методы `get*()`, `set*()` по полям.
+- Коллекции: результат getList можно обходить; для работы с наборами как с объектами — см. раздел «Коллекции» в доке ORM.
+- Связи между сущностями и аннотации — в getMap() через `Entity\ReferenceField`, `Entity\Relations\*`; детали в docs.1c-bitrix.ru (entity-relations, annotations).
+
+Документация: https://docs.1c-bitrix.ru/pages/orm/query-builder.html и раздел ORM на docs.1c-bitrix.ru.

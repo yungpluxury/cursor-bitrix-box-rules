@@ -1,0 +1,29 @@
+---
+description: Безопасность Bitrix — SQL-инъекции, XSS, экранирование
+alwaysApply: true
+---
+
+# Безопасность Bitrix
+
+## SQL
+
+- Предпочитать ORM (DataManager, getList, Entity\Query) — параметры обрабатываются.
+- Прямые запросы: числа — `intval()`; строки — `$DB->ForSql()` или `$connection->getSqlHelper()->forSql()`, результат в кавычках. Для вставки/обновления — `PrepareInsert` / `PrepareUpdate`. Ключи с префиксом `~` не экранируются — не подставлять пользовательский ввод.
+
+## XSS
+
+- Перед выводом в HTML экранировать: `\Bitrix\Main\Text\HtmlFilter::encode($str)` или `htmlspecialcharsbx($str)`. Не использовать `htmlspecialcharsEx` (чёрный список).
+- Атрибуты — в двойных кавычках. В JS: `BX.Text.encode()` / `Text.encode` из main.core.
+
+## CSRF
+
+- В формах и AJAX использовать токены/проверки по документации (docs.1c-bitrix.ru, csrf-ssrf).
+
+## Остальное (кратко)
+
+- Права доступа: проверки групп/прав перед действиями; доступ к сущностям по правам.
+- Защищённые cookie, JWT: использовать типовые механизмы из доки (secure-cookies, jwt).
+- Санитайзер (белый список разметки): CBXSanitizer / классы из main; для вывода HTML предпочитать HtmlFilter::encode.
+- Firewall, защита от фреймов, CAPTCHA, 2FA, проактивная защита — docs.1c-bitrix.ru, раздел «Безопасность».
+
+Документация: docs.1c-bitrix.ru, раздел «Безопасность».

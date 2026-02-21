@@ -1,0 +1,55 @@
+---
+description: Bitrix Framework — модули, контроллеры, роутинг, автозагрузка
+alwaysApply: true
+---
+
+# Bitrix Framework: модули и ядро
+
+## Структура
+
+- Системное ядро: `/bitrix/`. Кастомизация и свои модули: `/local/`.
+- Свои маршруты только в `/local/routes/` (не в `/bitrix/routes/`).
+
+## Модули
+
+- Пользовательские модули в `/local/modules/`.
+- Идентификатор: нижний регистр, без `_`, не начинается с цифры. Партнёрский формат: `partner.module`.
+- Namespace: точка → `\`, например `my\blog` → `My\Blog`. Класс партнёрского: точка → подчёркивание в имени класса.
+- Регистрация автозагрузки в `include.php`: `Loader::registerAutoLoadClasses('module.id', ['NS\Class' => 'lib/File.php'])` или `Loader::registerNamespace('NS\Module', '/local/modules/module.id/lib')`.
+
+## Контроллеры
+
+- Действия — публичные методы с суффиксом `Action` (например `listAction`, `getAction`).
+- Создание: `php bitrix.php make:controller post -m my.blog --actions=index,view` или `--actions=crud`.
+- Наследование от `Bitrix\Main\Engine\Controller`, конфигурация действий в `configureActions()`.
+
+## Роутинг
+
+- Включение: несуществующие запросы направлять на `routing_index.php`. Конфиг в `.settings.php`: `'routing' => ['value' => ['config' => ['web.php']]]`.
+- Маршруты в `/local/routes/web.php`:
+
+```php
+return static function (RoutingConfigurator $routes) {
+    $routes->get('/path', [MyController::class, 'actionName']);
+};
+```
+
+## Подключение модулей
+
+- Перед использованием классов: `if (\Bitrix\Main\Loader::includeModule('module.id')) { ... }`.
+
+## События
+
+- Отправка: `$event = new \Bitrix\Main\Event('module.id', 'EventName', ['key' => $value]); $event->send();`
+- Обработчик: метод с аргументом `\Bitrix\Main\Event`; параметры — `$event->getParameter('key')`, `$event->getParameters()`. Регистрация в init.php или через подписку.
+- Консоль: `php bitrix.php make:event EventName -m module.id`
+
+## Остальное (кратко)
+
+- Сессии: `Application::getInstance()->getSession()`; cookies — через конфиг и Response.
+- Валидация: правила в контроллерах/формах; результаты и ошибки — типизированные ответы.
+- Агенты и фоновые задачи: агенты в cron; фоновые задачи — очереди (messenger), Job-классы.
+- Консоль: `php bitrix.php` — список команд; make:controller, make:event и др.
+- Request/Response, Service Locator, компоненты, расширения — docs.1c-bitrix.ru, раздел «Основы фреймворка».
+
+Документация: docs.1c-bitrix.ru (разделы «Основы фреймворка», «С чего начать»).

@@ -1,0 +1,37 @@
+---
+description: Производительность Bitrix — кеширование, оптимизация запросов
+alwaysApply: true
+---
+
+# Производительность Bitrix
+
+## Кеширование
+
+Класс `Bitrix\Main\Data\Cache` (или `Application::getInstance()->getCache()`):
+
+```php
+$cache = \Bitrix\Main\Data\Cache::createInstance();
+if ($cache->initCache(3600, 'cache_id', '/dir/')) {
+    $data = $cache->getVars();
+} elseif ($cache->startDataCache()) {
+    $data = getDataFromDb();
+    $cache->endDataCache($data);
+}
+```
+
+- `initCache($ttl, $id, $dir)` — проверить кеш; `getVars()` — получить данные.
+- `startDataCache()` — начать запись; `endDataCache($data)` — сохранить; `abortDataCache()` — отменить.
+- Теги для инвалидации: передавать в initCache/startDataCache по доке.
+
+## Оптимизация запросов к БД
+
+- Не выполнять запросы в цикле: собрать ID (или условия) и один getList/query с фильтром по массиву.
+- Использовать специализированные методы модулей вместо универсальных setFields, где они вызывают нужные обработчики.
+- Индексы, тяжёлые запросы — анализировать через SQL Tracker; ограничивать выборку (select, limit).
+
+## Композитный сайт, шардинг, кластер
+
+- Композит: отдача статики и кешированных фрагментов; настройка по разделу «Производительность».
+- Шардинг, репликация и кластер, hot/cold-сессия — для высоких нагрузок; см. docs.1c-bitrix.ru.
+
+Документация: docs.1c-bitrix.ru, раздел «Производительность».

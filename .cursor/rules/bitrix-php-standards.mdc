@@ -1,0 +1,12 @@
+---
+description: PHP и стиль кода в проектах Bitrix — PSR, структура, модули
+alwaysApply: true
+---
+
+# PHP и стиль кода (Bitrix)
+
+- Писать по PSR (автозагрузка, стиль кода где применимо), SOLID, KISS. Декомпозировать: под задачу — отдельный класс с понятными методами.
+- Использовать типизацию (return types, аргументы) где возможно.
+- Комментарии — по необходимости, без лишней воды.
+- Для запросов к БД через ORM Bitrix D7 опираться на документацию: https://docs.1c-bitrix.ru/pages/orm/query-builder.html; локально при наличии — `.cursor/pages/orm/` или `pages/orm/`.
+- REST API Bitrix24: https://apidocs.bitrix24.ru/. D7: https://dev.1c-bitrix.ru/api_d7/, https://docs.1c-bitrix.ru/.

@@ -1,0 +1,57 @@
+---
+description: База данных Bitrix — Connection, запросы, SqlHelper, транзакции
+alwaysApply: true
+---
+
+# База данных Bitrix
+
+Предпочитай ORM (DataManager, getList, Entity\Query) для работы с таблицами. Прямые запросы — когда нужен сырой SQL, массовые вставки или отладка.
+
+## Соединение и запросы
+
+```php
+$db = \Bitrix\Main\Application::getConnection();
+
+$result = $db->query('SELECT ID, NAME FROM b_user');
+$result = $db->query('SELECT ...', 10);           // LIMIT 10
+$result = $db->query('SELECT ...', 5, 10);        // offset 5, limit 10
+$id = $db->queryScalar('SELECT ID FROM b_user ...');
+$db->queryExecute('UPDATE ...');
+```
+
+Вставка: `$db->add('table_name', ['col' => $val])` — возвращает ID. Массовая: `$db->addMulti('table_name', [$row1, $row2])`. Экранирование в add/addMulti делается автоматически.
+
+Важно: параметры `binds` в query/queryScalar/queryExecute не защищают от SQL-инъекций. Использовать SqlHelper или SqlExpression.
+
+## SqlHelper (экранирование)
+
+```php
+$helper = $db->getSqlHelper();
+$helper->quote('column_name');           // обрамление имён
+$helper->forSql($userInput);             // экранирование значений (в кавычки сам)
+$helper->convertToDb($value);           // значение для SQL (строки в кавычках, NULL → NULL)
+```
+
+Сложные запросы собирать через `SqlExpression` и плейсхолдеры — см. docs.1c-bitrix.ru (sql-helper-and-expression).
+
+## Транзакции
+
+```php
+$db = \Bitrix\Main\Application::getConnection();
+try {
+    $db->startTransaction();
+    // запросы или ORM
+    $db->commitTransaction();
+} catch (Throwable $e) {
+    $db->rollbackTransaction();
+    throw $e;
+}
+```
+
+Держать транзакции короткими. Если DataManager переопределяет соединение — транзакция только в рамках этого соединения.
+
+## Отладка
+
+SQL Tracker: включение и просмотр выполненных запросов — docs.1c-bitrix.ru (sql-tracker). Конфигурация БД, NoSQL, HandlerSocket — раздел «База данных».
+
+Документация: docs.1c-bitrix.ru, раздел «База данных».
